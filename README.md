@@ -34,6 +34,10 @@ Utenti **solo di sviluppo** (non usare in produzione):
 > [!WARNING]
 > Credenziali esclusivamente per sviluppo locale. Non riutilizzarle in ambienti condivisi o produzione e non inserirle in Secret reali.
 
+## Mailpit (SMTP di sviluppo)
+
+In dev mode, l’UI Mailpit è disponibile su <http://localhost:8080/q/mailpit/>.
+
 ## Confine del servizio (§3.1)
 
 Questo servizio è uno dei tre servizi di dominio di **Axon**. Il riferimento vincolante è il §3.1 ("Confini applicativi") e il §3.2 ("Comunicazione browser e ingress") del repository ombrello [`francescomuia/axon`](https://github.com/francescomuia/axon) (`docs/progettazione-tecnica-mvp.md`).
