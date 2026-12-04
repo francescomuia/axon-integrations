@@ -4,7 +4,9 @@ import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabProjec
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabTagDto;
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.Paging;
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.resource.GitlabResource;
+import com.fmuiapps.axon.integrations.application.port.out.GitlabCredentialProvider;
 import com.fmuiapps.axon.integrations.application.port.out.GitlabPort;
+import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabAccessContext;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabProjects;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabTags;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.Project;
@@ -18,21 +20,24 @@ import java.util.List;
 public class GitLabAdapter implements GitlabPort {
 
     private final GitlabResource gitlabResource;
-    private final String token = "Bearer ";
+    private final String token = "Bearer";
+    private final GitlabCredentialProvider credentialProvider;
 
-    public GitLabAdapter(@RestClient GitlabResource gitlabResource) {
+    public GitLabAdapter(@RestClient GitlabResource gitlabResource, GitlabCredentialProvider credentialProvider) {
 
         this.gitlabResource = gitlabResource;
+        this.credentialProvider = credentialProvider;
     }
 
     @Override
-    public Project getProject(String projectRef) {
+    public Project getProject(GitlabAccessContext accessContext, String projectRef) {
         GitLabProjectDto project = gitlabResource.project(token, projectRef);
         return GitLabProjectMapper.toDomain(project);
     }
 
     @Override
-    public GitlabProjects getProjects(int page, int perPage) {
+    public GitlabProjects getProjects(GitlabAccessContext accessContext, int page, int perPage) {
+        String token = this.token(accessContext.userSubject());
         RestResponse<List<GitLabProjectDto>> response = gitlabResource.projects(token, page, perPage);
         List<GitLabProjectDto> projects = response.getEntity();
         Paging paging = extract(response);
@@ -43,7 +48,8 @@ public class GitLabAdapter implements GitlabPort {
     }
 
     @Override
-    public GitlabTags getTags(String projectRef, int page, int perPage) {
+    public GitlabTags getTags(GitlabAccessContext accessContext, String projectRef, int page, int perPage) {
+        String token = this.token(accessContext.userSubject());
         RestResponse<List<GitLabTagDto>> response = gitlabResource.tags(token, projectRef, page, perPage);
         List<GitLabTagDto> tags = response.getEntity();
         Paging paging = this.extract(response);
@@ -62,5 +68,9 @@ public class GitLabAdapter implements GitlabPort {
             ? Integer.parseInt(totalPageStr)
             : null;
         return new Paging(nextPage, totalPage);
+    }
+
+    private String token(String userSubject) {
+        return String.format("%s %s", token, this.credentialProvider.getAccessToken(userSubject));
     }
 }

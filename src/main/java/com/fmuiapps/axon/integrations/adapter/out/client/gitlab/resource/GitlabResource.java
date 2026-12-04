@@ -2,8 +2,10 @@ package com.fmuiapps.axon.integrations.adapter.out.client.gitlab.resource;
 
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabProjectDto;
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabTagDto;
+import com.fmuiapps.axon.integrations.adapter.out.client.interceptor.NetworkErrorCatching;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabAccessException;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabProjectUnavailableException;
+import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabRateLimitException;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabUnavailableException;
 import io.quarkus.rest.client.reactive.ClientExceptionMapper;
 import jakarta.ws.rs.*;
@@ -17,6 +19,7 @@ import org.jboss.resteasy.reactive.RestResponse;
 import java.util.List;
 
 @RegisterRestClient(configKey = "gitlab")
+@NetworkErrorCatching
 public interface GitlabResource {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
@@ -56,6 +59,9 @@ public interface GitlabResource {
             return new GitlabAccessException(
                 "Accesso non autorizzato o permessi insufficienti su GitLab (HTTP " + status + ")"
             );
+        }
+        if(status == 429) {
+            return new GitlabRateLimitException("Raggiunto il rate limit(HTTP " + status + ")");
         }
 
         // 5xx: GitLab ha problemi interni
