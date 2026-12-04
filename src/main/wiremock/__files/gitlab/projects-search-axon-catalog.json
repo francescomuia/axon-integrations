@@ -25,6 +25,7 @@
       "parent_id": null,
       "avatar_url": null,
       "web_url": "https://gitlab.example.invalid/groups/axon"
-    }
+    },
+    "archived": false
   }
 ]

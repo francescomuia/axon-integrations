@@ -1,5 +1,5 @@
 {
-  "priority": 1,
+  "priority": 2,
   "request": {
     "method": "POST",
     "urlPath": "/rest/api/3/search/jql",
@@ -7,8 +7,7 @@
       "Authorization": { "matches": "^(Bearer|Basic) .+" }
     },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.jql =~ /project = PAGED.*/i)]" },
-      { "doesNotMatchJsonPath": "$.nextPageToken" }
+      { "matchesJsonPath": "$[?(@.jql =~ /project = PAGED.*/i)]" }
     ]
   },
   "response": {

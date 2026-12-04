@@ -31,6 +31,7 @@ public class GitLabAdapter implements GitlabPort {
 
     @Override
     public Project getProject(GitlabAccessContext accessContext, String projectRef) {
+        String token = this.token(accessContext.userSubject());
         GitLabProjectDto project = gitlabResource.project(token, projectRef);
         return GitLabProjectMapper.toDomain(project);
     }
