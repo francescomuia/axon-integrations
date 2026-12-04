@@ -2,12 +2,15 @@ package com.fmuiapps.axon.integrations.adapter.out.client.gitlab;
 
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabProjectDto;
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.GitLabTagDto;
+import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.dto.Paging;
 import com.fmuiapps.axon.integrations.adapter.out.client.gitlab.resource.GitlabResource;
 import com.fmuiapps.axon.integrations.application.port.out.GitlabPort;
+import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabProjects;
+import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabTags;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.Project;
-import com.fmuiapps.axon.integrations.domain.model.gitlab.Tag;
 import jakarta.enterprise.context.Dependent;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.resteasy.reactive.RestResponse;
 
 import java.util.List;
 
@@ -15,6 +18,7 @@ import java.util.List;
 public class GitLabAdapter implements GitlabPort {
 
     private final GitlabResource gitlabResource;
+    private final String token = "Bearer ";
 
     public GitLabAdapter(@RestClient GitlabResource gitlabResource) {
 
@@ -23,23 +27,40 @@ public class GitLabAdapter implements GitlabPort {
 
     @Override
     public Project getProject(String projectRef) {
-        GitLabProjectDto project = gitlabResource.project(projectRef);
+        GitLabProjectDto project = gitlabResource.project(token, projectRef);
         return GitLabProjectMapper.toDomain(project);
     }
 
     @Override
-    public List<Project> getProjects() {
-        List<GitLabProjectDto> projects = gitlabResource.projects();
-        return projects.stream()
-                       .map(GitLabProjectMapper::toDomain)
-                       .toList();
+    public GitlabProjects getProjects(int page, int perPage) {
+        RestResponse<List<GitLabProjectDto>> response = gitlabResource.projects(token, page, perPage);
+        List<GitLabProjectDto> projects = response.getEntity();
+        Paging paging = extract(response);
+
+        return new GitlabProjects(projects.stream()
+                                          .map(GitLabProjectMapper::toDomain)
+                                          .toList(), paging.nextPage(), paging.totalPage());
     }
 
     @Override
-    public List<Tag> getTags(String projectRef) {
-        List<GitLabTagDto> tags = gitlabResource.tags(projectRef);
-        return tags.stream()
-                   .map(GitLabTagMapper::toDomain)
-                   .toList();
+    public GitlabTags getTags(String projectRef, int page, int perPage) {
+        RestResponse<List<GitLabTagDto>> response = gitlabResource.tags(token, projectRef, page, perPage);
+        List<GitLabTagDto> tags = response.getEntity();
+        Paging paging = this.extract(response);
+        return new GitlabTags(tags.stream()
+                                  .map(GitLabTagMapper::toDomain)
+                                  .toList(), paging.nextPage(), paging.totalPage());
+    }
+
+    private Paging extract(RestResponse<?> response) {
+        String nextPageStr = response.getHeaderString("X-Next-Page");
+        String totalPageStr = response.getHeaderString("x-total-pages");
+        Integer nextPage = (nextPageStr != null && !nextPageStr.isBlank())
+            ? Integer.parseInt(nextPageStr)
+            : null;
+        Integer totalPage = (totalPageStr != null && !totalPageStr.isBlank())
+            ? Integer.parseInt(totalPageStr)
+            : null;
+        return new Paging(nextPage, totalPage);
     }
 }

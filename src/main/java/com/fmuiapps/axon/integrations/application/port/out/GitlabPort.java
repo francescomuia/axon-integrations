@@ -3,6 +3,8 @@ package com.fmuiapps.axon.integrations.application.port.out;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabAccessException;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabProjectUnavailableException;
 import com.fmuiapps.axon.integrations.domain.exception.gitlab.GitlabUnavailableException;
+import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabProjects;
+import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabTags;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.Project;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.Tag;
 
@@ -16,7 +18,7 @@ public interface GitlabPort {
      */
     Project getProject(String projectRef);
 
-    List<Project> getProjects();
+    GitlabProjects getProjects(int page, int perPage);
 
-    List<Tag> getTags(String projectRef);
+    GitlabTags getTags(String projectRef,int page, int perPage);
 }
