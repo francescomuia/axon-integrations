@@ -1,0 +1,21 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/v4/projects/(43|axon%2Faxon-release)/repository/tags",
+    "headers": {
+      "Authorization": { "matches": "Bearer .+" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Next-Page": "",
+      "X-Page": "1",
+      "X-Per-Page": "20",
+      "X-Total-Pages": "1"
+    },
+    "bodyFileName": "gitlab/project-43-tags-empty.json"
+  }
+}

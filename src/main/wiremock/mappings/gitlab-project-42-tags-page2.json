@@ -1,0 +1,24 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/v4/projects/(42|axon%2Faxon-catalog)/repository/tags",
+    "headers": {
+      "Authorization": { "matches": "Bearer .+" }
+    },
+    "queryParameters": {
+      "page": { "equalTo": "2" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Next-Page": "",
+      "X-Page": "2",
+      "X-Per-Page": "20",
+      "X-Total-Pages": "2"
+    },
+    "bodyFileName": "gitlab/project-42-tags-page2.json"
+  }
+}
