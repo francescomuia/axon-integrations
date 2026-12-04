@@ -174,4 +174,27 @@ class GitLabAdapterTest {
         assertThrows(GitlabUnavailableException.class,
             () -> gitlabPort.getProject(accessContext, "500"));
     }
+
+    @Test
+    void getTags_http404_throwsProjectUnavailable() {
+        wireMock.register(get(urlPathEqualTo("/api/v4/projects/999/repository/tags"))
+            .willReturn(aResponse().withStatus(404).withHeader("Content-Type", "application/json")
+                .withBody("{\"message\":\"404 Project Not Found\"}")));
+
+        assertThrows(GitlabProjectUnavailableException.class,
+            () -> gitlabPort.getTags(accessContext, "999", 1, 20));
+    }
+
+    @Test
+    void getProjects_http429_throwsRateLimitException() {
+        wireMock.register(get(urlPathEqualTo("/api/v4/projects"))
+            .withQueryParam("page", equalTo("99"))
+            .withQueryParam("per_page", equalTo("20"))
+            .willReturn(aResponse().withStatus(429).withHeader("Content-Type", "application/json")
+                .withHeader("Retry-After", "60")
+                .withBody("{\"message\":\"429 Too Many Requests\"}")));
+
+        assertThrows(GitlabRateLimitException.class,
+            () -> gitlabPort.getProjects(accessContext, 99, 20));
+    }
 }
