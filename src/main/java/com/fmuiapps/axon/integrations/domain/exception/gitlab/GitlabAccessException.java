@@ -1,4 +1,4 @@
 package com.fmuiapps.axon.integrations.domain.exception.gitlab;
 
-public class GitlabAccessException extends Exception {
+public class GitlabAccessException extends RuntimeException {
 }

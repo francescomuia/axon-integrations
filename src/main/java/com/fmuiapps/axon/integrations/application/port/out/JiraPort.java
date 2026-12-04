@@ -5,6 +5,7 @@ import com.fmuiapps.axon.integrations.domain.exception.jira.JiraProjectUnavailab
 import com.fmuiapps.axon.integrations.domain.exception.jira.JiraQueryException;
 import com.fmuiapps.axon.integrations.domain.exception.jira.JiraUnavailableException;
 import com.fmuiapps.axon.integrations.domain.model.jira.IncidentPage;
+import com.fmuiapps.axon.integrations.domain.model.jira.JiraAccessContext;
 import com.fmuiapps.axon.integrations.domain.model.jira.JiraSearchRequest;
 import com.fmuiapps.axon.integrations.domain.model.jira.JqlValidationResult;
 
@@ -12,9 +13,9 @@ public interface JiraPort {
     /**
      * @throws JiraProjectUnavailableException se il progetto non è disponibile
      * @throws JiraAccessException             se l'accesso viene rifiutato
-     * @throws JiraUnavailableException        se GitLab non è raggiungibile
+     * @throws JiraUnavailableException        se Jira non è raggiungibile
      */
-    JqlValidationResult validateJql(String query);
+    JqlValidationResult validateJql(String query, JiraAccessContext.Technical accessContext);
 
     /**
      * Cerca incident usando la JQL e il contesto di accesso indicati.

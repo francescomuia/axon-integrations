@@ -1,4 +1,4 @@
 package com.fmuiapps.axon.integrations.domain.exception.mail;
 
-public class MailDeliveryException extends Exception {
+public class MailDeliveryException extends RuntimeException {
 }
