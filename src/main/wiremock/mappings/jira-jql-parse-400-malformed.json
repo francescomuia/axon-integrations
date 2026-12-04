@@ -1,0 +1,21 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/rest/api/3/jql/parse",
+    "headers": {
+      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+    },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(!@.queries)]" }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "errorMessages": ["The request body is invalid."],
+      "errors": {}
+    }
+  }
+}

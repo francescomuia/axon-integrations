@@ -1,4 +1,4 @@
-package com.fmuiapps.axon.integrations.domain.model;
+package com.fmuiapps.axon.integrations.domain.model.gitlab;
 
 public enum Visibility {
     PUBLIC,

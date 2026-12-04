@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/rest/api/3/search/jql",
+    "headers": {
+      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+    },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.jql =~ /project = PAGED.*/i)]" },
+      { "doesNotMatchJsonPath": "$.nextPageToken" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "jira/search-jql-page1.json"
+  }
+}

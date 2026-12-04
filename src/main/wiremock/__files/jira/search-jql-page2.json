@@ -1,0 +1,17 @@
+{
+  "isLast": true,
+  "issues": [
+    {
+      "id": "10002",
+      "key": "AXON-2",
+      "self": "https://jira.example.invalid/rest/api/3/issue/10002",
+      "fields": {
+        "summary": "Bug critico",
+        "status": {
+          "name": "In Progress"
+        },
+        "updated": "2026-12-02T11:00:00.000+0000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "isLast": false,
+  "nextPageToken": "token-page-2",
+  "issues": [
+    {
+      "id": "10001",
+      "key": "AXON-1",
+      "self": "https://jira.example.invalid/rest/api/3/issue/10001",
+      "fields": {
+        "summary": "Incidente di prova",
+        "status": {
+          "name": "Open"
+        },
+        "updated": "2026-12-01T10:00:00.000+0000"
+      }
+    }
+  ]
+}

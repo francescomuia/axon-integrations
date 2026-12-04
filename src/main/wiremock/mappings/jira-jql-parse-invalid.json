@@ -1,0 +1,21 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/rest/api/3/jql/parse",
+    "headers": {
+      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+    },
+    "queryParameters": {
+      "validation": { "matches": "strict|warn|none" }
+    },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.queries[?(@ == 'project = AXON AND status =')]" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "jira/parse-invalid.json"
+  }
+}

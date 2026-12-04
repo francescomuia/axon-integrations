@@ -1,0 +1,18 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/rest/api/3/search/jql",
+    "headers": {
+      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+    },
+    "queryParameters": {
+      "jql": { "matches": "project = EMPTY.*" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "jira/search-jql-empty.json"
+  }
+}

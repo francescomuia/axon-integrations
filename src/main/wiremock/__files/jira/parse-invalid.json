@@ -1,0 +1,10 @@
+{
+  "queries": [
+    {
+      "query": "project = AXON AND status =",
+      "errors": [
+        "The JQL query is invalid near 'status ='."
+      ]
+    }
+  ]
+}
