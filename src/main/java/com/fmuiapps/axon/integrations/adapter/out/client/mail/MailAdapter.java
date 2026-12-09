@@ -1,6 +1,7 @@
-package com.fmuiapps.axon.integrations.adapter.out.client.main;
+package com.fmuiapps.axon.integrations.adapter.out.client.mail;
 
 import com.fmuiapps.axon.integrations.application.port.out.MailPort;
+import com.fmuiapps.axon.integrations.domain.exception.mail.MailDeliveryException;
 import com.fmuiapps.axon.integrations.domain.model.mail.MailMessage;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
@@ -21,11 +22,16 @@ public class MailAdapter implements MailPort {
 
     @Override
     public void send(MailMessage message) {
-        Mail m = new Mail();
-        m.setFrom(this.from);
-        m.setTo(List.of(message.recipient()));
-        m.setText(message.text());
-        m.setSubject(message.subject());
-        mailer.send(m);
+        try {
+
+            Mail m = new Mail();
+            m.setFrom(this.from);
+            m.setTo(List.of(message.recipient()));
+            m.setText(message.text());
+            m.setSubject(message.subject());
+            mailer.send(m);
+        } catch (Exception e) {
+            throw new MailDeliveryException(e);
+        }
     }
 }
