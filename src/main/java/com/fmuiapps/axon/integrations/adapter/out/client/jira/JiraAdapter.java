@@ -8,7 +8,9 @@ import com.fmuiapps.axon.integrations.adapter.out.client.jira.resource.JiraResou
 import com.fmuiapps.axon.integrations.adapter.out.client.jira.resource.request.JqlQueriesRequest;
 import com.fmuiapps.axon.integrations.application.port.out.JiraCredentialProvider;
 import com.fmuiapps.axon.integrations.application.port.out.JiraPort;
+import com.fmuiapps.axon.integrations.domain.exception.jira.JiraIssuesNotFoundException;
 import com.fmuiapps.axon.integrations.domain.exception.jira.JiraNotFoundException;
+import com.fmuiapps.axon.integrations.domain.exception.jira.JiraQueryNotFoundException;
 import com.fmuiapps.axon.integrations.domain.model.jira.*;
 import jakarta.enterprise.context.Dependent;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
@@ -48,7 +50,7 @@ public class JiraAdapter implements JiraPort {
                                                                        .isEmpty(),
                                           item.errors(),
                                           item.warnings()))
-                                      .orElseThrow(() -> new JiraNotFoundException(
+                                      .orElseThrow(() -> new JiraQueryNotFoundException(
                                           new JiraApiError(List.of("Body is null"), null, null), null));
     }
 
@@ -63,7 +65,7 @@ public class JiraAdapter implements JiraPort {
                                                                      .build();
         SearchAndReconcileResultsDto searchAndReconcileResultsDto = jiraResource.search(accessToken, request);
         if (searchAndReconcileResultsDto.isEmpty()) {
-            throw new JiraNotFoundException(new JiraApiError(List.of("Issues is null"), null, null), null);
+            throw new JiraIssuesNotFoundException(new JiraApiError(List.of("Issues is null"), null, null), null);
         }
         List<Incident> list = searchAndReconcileResultsDto.issues()
                                                           .stream()
