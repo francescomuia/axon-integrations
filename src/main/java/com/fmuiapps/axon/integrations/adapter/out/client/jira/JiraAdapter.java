@@ -50,8 +50,7 @@ public class JiraAdapter implements JiraPort {
                                                                        .isEmpty(),
                                           item.errors(),
                                           item.warnings()))
-                                      .orElseThrow(() -> new JiraQueryNotFoundException(
-                                          new JiraApiError(List.of("Body is null"), null, null), null));
+                                      .orElseThrow(() -> new JiraQueryNotFoundException("Body is null"));
     }
 
     @Override
@@ -65,7 +64,7 @@ public class JiraAdapter implements JiraPort {
                                                                      .build();
         SearchAndReconcileResultsDto searchAndReconcileResultsDto = jiraResource.search(accessToken, request);
         if (searchAndReconcileResultsDto.isEmpty()) {
-            throw new JiraIssuesNotFoundException(new JiraApiError(List.of("Issues is null"), null, null), null);
+            throw new JiraIssuesNotFoundException("Issues is null");
         }
         List<Incident> list = searchAndReconcileResultsDto.issues()
                                                           .stream()

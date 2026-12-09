@@ -1,10 +1,7 @@
 package com.fmuiapps.axon.integrations.adapter.out.client.jira;
 
 import com.fmuiapps.axon.integrations.application.port.out.JiraPort;
-import com.fmuiapps.axon.integrations.domain.exception.jira.JiraBadRequestException;
-import com.fmuiapps.axon.integrations.domain.exception.jira.JiraNotFoundException;
-import com.fmuiapps.axon.integrations.domain.exception.jira.JiraServerErrorException;
-import com.fmuiapps.axon.integrations.domain.exception.jira.JiraUnauthorizedException;
+import com.fmuiapps.axon.integrations.domain.exception.jira.*;
 import com.fmuiapps.axon.integrations.domain.model.jira.IncidentPage;
 import com.fmuiapps.axon.integrations.domain.model.jira.JiraAccessContext;
 import com.fmuiapps.axon.integrations.domain.model.jira.JiraSearchRequest;
@@ -155,7 +152,7 @@ class JiraAdapterTest {
                                 }
                                 """)));
 
-        assertThrows(JiraNotFoundException.class,
+        assertThrows(JiraQueryNotFoundException.class,
                 () -> jiraPort.validateJql("project = AXON", new JiraAccessContext.Technical("app-1")));
     }
 
@@ -315,7 +312,7 @@ class JiraAdapterTest {
                                 }
                                 """)));
 
-        assertThrows(JiraNotFoundException.class,
+        assertThrows(JiraIssuesNotFoundException.class,
                 () -> jiraPort.search(new JiraSearchRequest("project = AXON", new JiraAccessContext.Technical("app-1"), null, 50)));
     }
 
