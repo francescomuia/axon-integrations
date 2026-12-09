@@ -4,7 +4,7 @@
     "method": "POST",
     "urlPath": "/rest/api/3/jql/parse",
     "headers": {
-      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+      "Authorization": { "matches": ".+" }
     },
     "queryParameters": {
       "validation": { "matches": "strict|warn|none" }

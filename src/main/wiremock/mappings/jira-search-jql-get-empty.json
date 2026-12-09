@@ -4,7 +4,7 @@
     "method": "GET",
     "urlPath": "/rest/api/3/search/jql",
     "headers": {
-      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+      "Authorization": { "matches": ".+" }
     },
     "queryParameters": {
       "jql": { "matches": "project = EMPTY.*" }

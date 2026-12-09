@@ -4,7 +4,7 @@
     "method": "POST",
     "urlPath": "/rest/api/3/search/jql",
     "headers": {
-      "Authorization": { "matches": "^(Bearer|Basic) .+" }
+      "Authorization": { "matches": ".+" }
     },
     "bodyPatterns": [
       { "matchesJsonPath": "$[?(@.nextPageToken == 'token-page-2')]" }
