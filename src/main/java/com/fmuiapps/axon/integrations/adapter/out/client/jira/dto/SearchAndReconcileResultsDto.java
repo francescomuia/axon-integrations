@@ -38,7 +38,7 @@ public record SearchAndReconcileResultsDto(
     }
 
     /** Empty-safe issue list. */
-    public List<IssueDto> issuesOrEmpty() {
-        return issues == null ? List.of() : issues;
+    public boolean isEmpty() {
+        return issues == null;
     }
 }

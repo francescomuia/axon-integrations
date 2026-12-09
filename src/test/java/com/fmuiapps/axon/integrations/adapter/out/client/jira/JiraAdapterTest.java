@@ -49,7 +49,7 @@ class JiraAdapterTest {
     void validateJql_validQuery_returnsValidationResultAndSendsRequest() {
         wiremock.register(post(urlPathEqualTo("/rest/api/3/jql/parse"))
                 .withQueryParam("validation", equalTo("strict"))
-                .withHeader("Authorization", equalTo("TESTTOKEN"))
+                .withHeader("Authorization", equalTo("Bearer TESTTOKEN"))
                 .withRequestBody(matchingJsonPath("$.queries[0]", equalTo("project = AXON ORDER BY updated DESC")))
                 .willReturn(aResponse()
                         .withStatus(200)
@@ -79,7 +79,7 @@ class JiraAdapterTest {
 
         wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/rest/api/3/jql/parse"))
                 .withQueryParam("validation", equalTo("strict"))
-                .withHeader("Authorization", equalTo("TESTTOKEN")));
+                .withHeader("Authorization", equalTo("Bearer TESTTOKEN")));
     }
 
     @Test
@@ -143,6 +143,23 @@ class JiraAdapterTest {
     }
 
     @Test
+    void validateJql_emptyQueries_throwsJiraNotFoundException() {
+        wiremock.register(post(urlPathEqualTo("/rest/api/3/jql/parse"))
+                .withQueryParam("validation", equalTo("strict"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "queries": []
+                                }
+                                """)));
+
+        assertThrows(JiraNotFoundException.class,
+                () -> jiraPort.validateJql("project = AXON", new JiraAccessContext.Technical("app-1")));
+    }
+
+    @Test
     void validateJql_http400_throwsJiraBadRequestException() {
         wiremock.register(post(urlPathEqualTo("/rest/api/3/jql/parse"))
                 .withQueryParam("validation", equalTo("strict"))
@@ -195,11 +212,14 @@ class JiraAdapterTest {
     }
 
     @Test
-    void search_mapsIssuesAndNextPageToken() {
+    void search_mapsIssuesAndSendsRequestedFields() {
         wiremock.register(post(urlPathEqualTo("/rest/api/3/search/jql"))
-                .withHeader("Authorization", equalTo("TESTTOKEN"))
+                .withHeader("Authorization", equalTo("Bearer TESTTOKEN"))
                 .withRequestBody(matchingJsonPath("$.jql", equalTo("project = AXON ORDER BY updated DESC")))
                 .withRequestBody(matchingJsonPath("$.maxResults", equalTo("50")))
+                .withRequestBody(matchingJsonPath("$.fields[0]", equalTo("summary")))
+                .withRequestBody(matchingJsonPath("$.fields[1]", equalTo("status")))
+                .withRequestBody(matchingJsonPath("$.fields[2]", equalTo("updated")))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
@@ -236,30 +256,67 @@ class JiraAdapterTest {
         assertEquals(Instant.parse("2026-12-01T10:00:00Z"), page.incidents().getFirst().updatedAt());
 
         wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/rest/api/3/search/jql"))
-                .withHeader("Authorization", equalTo("TESTTOKEN")));
+                .withHeader("Authorization", equalTo("Bearer TESTTOKEN")));
     }
 
     @Test
-    void search_lastPage_returnsNullNextPageToken() {
+    void search_sendsNextPageTokenAndMapsLastPage() {
         wiremock.register(post(urlPathEqualTo("/rest/api/3/search/jql"))
+                .withRequestBody(matchingJsonPath("$.jql", equalTo("project = AXON")))
+                .withRequestBody(matchingJsonPath("$.nextPageToken", equalTo("token-next")))
+                .withRequestBody(matchingJsonPath("$.maxResults", equalTo("25")))
+                .withRequestBody(matchingJsonPath("$.fields[0]", equalTo("summary")))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
                         .withBody("""
                                 {
                                   "isLast": true,
-                                  "issues": []
+                                  "issues": [
+                                    {
+                                      "id": "10002",
+                                      "key": "AXON-2",
+                                      "self": "https://jira.example.invalid/rest/api/3/issue/10002",
+                                      "fields": {
+                                        "summary": "Seconda pagina",
+                                        "status": { "name": "Done" },
+                                        "updated": "2026-12-02T11:00:00.000+0000"
+                                      }
+                                    }
+                                  ]
                                 }
                                 """)));
 
         IncidentPage page = jiraPort.search(new JiraSearchRequest(
-                "project = EMPTY",
+                "project = AXON",
                 new JiraAccessContext.Technical("app-1"),
-                null,
-                50));
+                "token-next",
+                25));
 
         assertNull(page.nextPageToken());
-        assertTrue(page.incidents().isEmpty());
+        assertEquals(1, page.incidents().size());
+        assertEquals("AXON-2", page.incidents().getFirst().issueKey());
+        assertEquals("Done", page.incidents().getFirst().status());
+
+        wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/rest/api/3/search/jql"))
+                .withRequestBody(matchingJsonPath("$.nextPageToken", equalTo("token-next")))
+                .withRequestBody(matchingJsonPath("$.maxResults", equalTo("25"))));
+    }
+
+    @Test
+    void search_missingIssues_throwsJiraNotFoundException() {
+        wiremock.register(post(urlPathEqualTo("/rest/api/3/search/jql"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "isLast": true
+                                }
+                                """)));
+
+        assertThrows(JiraNotFoundException.class,
+                () -> jiraPort.search(new JiraSearchRequest("project = AXON", new JiraAccessContext.Technical("app-1"), null, 50)));
     }
 
     @Test
