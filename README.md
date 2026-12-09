@@ -38,6 +38,106 @@ Utenti **solo di sviluppo** (non usare in produzione):
 
 In dev mode, l’UI Mailpit è disponibile su <http://localhost:8082/q/mailpit/>. Se la porta HTTP del servizio viene modificata, usare la porta effettiva di `axon-integrations`.
 
+## Adapter e fixture locali
+
+Gli adapter GitLab e Jira usano client HTTP configurati verso WireMock nei
+profili `dev` e `test`. Per la posta, `MailAdapter` usa Quarkus Mailer e
+Mailpit.
+
+### Avvio e test
+
+Con Java 21 e un container runtime compatibile attivo:
+
+```bash
+./mvnw quarkus:dev
+```
+
+WireMock e Mailpit vengono avviati tramite Dev Services. I mapping WireMock
+sono in `src/main/wiremock/mappings/` e i body delle fixture in
+`src/main/wiremock/__files/`. L'URL dei client GitLab e Jira in dev/test
+usa la porta assegnata al Dev Service WireMock.
+
+Per eseguire i test:
+
+```bash
+./mvnw clean verify
+```
+
+I test usano WireMock e Mailpit locali, senza chiamare GitLab o Jira reali.
+Il riepilogo Maven distingue i test Surefire dai test Failsafe eventualmente
+saltati.
+
+### Matrice degli adapter
+
+| Porta | `dev` | `test` | `prod` |
+|---|---|---|---|
+| `GitlabPort` | Adapter HTTP → WireMock | Adapter HTTP → WireMock | Adapter HTTP con configurazione esterna; flusso live subordinato a T-16 |
+| `JiraPort` | Adapter HTTP → WireMock | Adapter HTTP → WireMock | Adapter HTTP con configurazione esterna; flusso live subordinato a T-08 |
+| `MailPort` | Quarkus Mailer → Mailpit | Quarkus Mailer → Mailpit | Quarkus Mailer con configurazione SMTP esterna |
+
+I provider di credenziali GitLab e Jira attuali restituiscono il token
+fittizio `TESTTOKEN`: **non sono adatti ai flussi live o alla produzione**.
+Non usare credenziali reali con WireMock. In produzione non deve esserci
+fallback silenzioso a WireMock, Mailpit o mock.
+
+### Scenari WireMock
+
+Gli scenari si selezionano tramite i parametri e il body delle richieste;
+i mapping e le fixture nel repository sono la fonte di verità.
+
+| Servizio | Richiesta/scenario | Risposta simulata |
+|---|---|---|
+| GitLab | Lista progetti o ricerca `axon-catalog` | Progetti fittizi |
+| GitLab | Tag del progetto `42`, pagine `1` e `2` | Due pagine di tag |
+| GitLab | Tag del progetto `43` | Lista vuota |
+| GitLab | Tag del progetto `999` | HTTP 404 |
+| Jira parse | `project = AXON AND status = Open ORDER BY created DESC` | JQL valida |
+| Jira parse | `project = AXON AND status =` | Errore di sintassi |
+| Jira search | JQL che inizia con `project = AXON` | Issue fittizie |
+| Jira search | JQL che inizia con `project = EMPTY` | Lista vuota |
+| Jira search | JQL che inizia con `project = PAGED` | Risultati paginati |
+
+L'adapter Jira invia la validazione a `POST /rest/api/3/jql/parse` con
+`validation=strict` e la ricerca a `POST /rest/api/3/search/jql`.
+Le liste vuote rappresentano risposte valide: non devono essere confuse con
+errori o risposte incomplete.
+
+Per simulare **Jira non disponibile** in dev, si può aggiungere
+temporaneamente un mapping con priorità superiore a quelli esistenti, ad
+esempio `src/main/wiremock/mappings/jira-unavailable-local.json`:
+
+```json
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/rest/api/3/jql/parse",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.queries[?(@ == 'project = UNAVAILABLE')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 503,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "errorMessages": ["Jira temporarily unavailable"],
+      "errors": {}
+    }
+  }
+}
+```
+
+Riavviare dev mode dopo aver aggiunto il mapping e usare la JQL esatta
+`project = UNAVAILABLE`. Al termine, rimuovere il mapping temporaneo e
+riavviare. Il 503 deve essere trattato come errore upstream, non come
+validazione negativa o lista vuota.
+
+Per dettagli su endpoint, fixture e casi difensivi, vedere nel repository
+ombrello `docs/wiremock-gitlab.md` e `docs/wiremock-jira.md`.
+I test simulati non costituiscono verifica dei flussi live.
+
 ## Confine del servizio (§3.1)
 
 Questo servizio è uno dei tre servizi di dominio di **Axon**. Il riferimento vincolante è il §3.1 ("Confini applicativi") e il §3.2 ("Comunicazione browser e ingress") del repository ombrello [`francescomuia/axon`](https://github.com/francescomuia/axon) (`docs/progettazione-tecnica-mvp.md`).

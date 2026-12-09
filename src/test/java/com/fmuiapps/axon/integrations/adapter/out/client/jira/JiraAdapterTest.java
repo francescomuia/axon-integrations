@@ -301,6 +301,29 @@ class JiraAdapterTest {
     }
 
     @Test
+    void search_emptyIssues_returnsEmptyPage() {
+        wiremock.register(post(urlPathEqualTo("/rest/api/3/search/jql"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "isLast": true,
+                                  "issues": []
+                                }
+                                """)));
+
+        IncidentPage page = jiraPort.search(new JiraSearchRequest(
+                "project = EMPTY",
+                new JiraAccessContext.Technical("app-1"),
+                null,
+                50));
+
+        assertNull(page.nextPageToken());
+        assertTrue(page.incidents().isEmpty());
+    }
+
+    @Test
     void search_missingIssues_throwsJiraNotFoundException() {
         wiremock.register(post(urlPathEqualTo("/rest/api/3/search/jql"))
                 .willReturn(aResponse()
