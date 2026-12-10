@@ -2,10 +2,9 @@ package com.fmuiapps.axon.integrations.domain.exception.jira;
 
 import com.fmuiapps.axon.integrations.adapter.out.client.jira.dto.JiraApiError;
 
-
 public class JiraNotFoundException extends JiraApiException {
 
-    public JiraNotFoundException(JiraApiError error, String rawBody) {
-        super(404, error, rawBody, null, null);
-    }
+  public JiraNotFoundException(JiraApiError error, String rawBody) {
+    super(404, error, rawBody, null, null);
+  }
 }

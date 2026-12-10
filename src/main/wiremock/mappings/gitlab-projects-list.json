@@ -4,7 +4,9 @@
     "method": "GET",
     "urlPath": "/api/v4/projects",
     "headers": {
-      "Authorization": { "matches": "Bearer .+" }
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
     }
   },
   "response": {

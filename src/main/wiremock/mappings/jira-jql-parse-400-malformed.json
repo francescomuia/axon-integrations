@@ -4,17 +4,25 @@
     "method": "POST",
     "urlPath": "/rest/api/3/jql/parse",
     "headers": {
-      "Authorization": { "matches": ".+" }
+      "Authorization": {
+        "matches": ".+"
+      }
     },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(!@.queries)]" }
+      {
+        "matchesJsonPath": "$[?(!@.queries)]"
+      }
     ]
   },
   "response": {
     "status": 400,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "jsonBody": {
-      "errorMessages": ["The request body is invalid."],
+      "errorMessages": [
+        "The request body is invalid."
+      ],
       "errors": {}
     }
   }

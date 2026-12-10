@@ -4,10 +4,14 @@
     "method": "GET",
     "urlPathPattern": "/api/v4/projects/(42|axon%2Faxon-catalog)/repository/tags",
     "headers": {
-      "Authorization": { "matches": "Bearer .+" }
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
     },
     "queryParameters": {
-      "page": { "equalTo": "2" }
+      "page": {
+        "equalTo": "2"
+      }
     }
   },
   "response": {

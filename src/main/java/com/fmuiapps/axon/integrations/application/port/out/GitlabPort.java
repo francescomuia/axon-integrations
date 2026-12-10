@@ -10,25 +10,27 @@ import com.fmuiapps.axon.integrations.domain.model.gitlab.GitlabTags;
 import com.fmuiapps.axon.integrations.domain.model.gitlab.Project;
 
 public interface GitlabPort {
-    /**
-     * @throws GitlabProjectUnavailableException se il progetto non è disponibile
-     * @throws GitlabAccessException             se l'accesso viene rifiutato
-     * @throws GitlabUnavailableException        se GitLab non è raggiungibile
-     * @throws GitlabRateLimitException          se si raggiunge il rate di chiamate
-     */
-    Project getProject(GitlabAccessContext accessContext, String projectRef);
-    /**
-     * @throws GitlabProjectUnavailableException se il progetto non è disponibile
-     * @throws GitlabAccessException             se l'accesso viene rifiutato
-     * @throws GitlabUnavailableException        se GitLab non è raggiungibile
-     * @throws GitlabRateLimitException          se si raggiunge il rate di chiamate
-     */
-    GitlabProjects getProjects(GitlabAccessContext accessContext, int page, int perPage);
-    /**
-     * @throws GitlabProjectUnavailableException se il progetto non è disponibile
-     * @throws GitlabAccessException             se l'accesso viene rifiutato
-     * @throws GitlabUnavailableException        se GitLab non è raggiungibile
-     * @throws GitlabRateLimitException          se si raggiunge il rate di chiamate
-     */
-    GitlabTags getTags(GitlabAccessContext accessContext, String projectRef, int page, int perPage);
+  /**
+   * @throws GitlabProjectUnavailableException se il progetto non è disponibile
+   * @throws GitlabAccessException se l'accesso viene rifiutato
+   * @throws GitlabUnavailableException se GitLab non è raggiungibile
+   * @throws GitlabRateLimitException se si raggiunge il rate di chiamate
+   */
+  Project getProject(GitlabAccessContext accessContext, String projectRef);
+
+  /**
+   * @throws GitlabProjectUnavailableException se il progetto non è disponibile
+   * @throws GitlabAccessException se l'accesso viene rifiutato
+   * @throws GitlabUnavailableException se GitLab non è raggiungibile
+   * @throws GitlabRateLimitException se si raggiunge il rate di chiamate
+   */
+  GitlabProjects getProjects(GitlabAccessContext accessContext, int page, int perPage);
+
+  /**
+   * @throws GitlabProjectUnavailableException se il progetto non è disponibile
+   * @throws GitlabAccessException se l'accesso viene rifiutato
+   * @throws GitlabUnavailableException se GitLab non è raggiungibile
+   * @throws GitlabRateLimitException se si raggiunge il rate di chiamate
+   */
+  GitlabTags getTags(GitlabAccessContext accessContext, String projectRef, int page, int perPage);
 }

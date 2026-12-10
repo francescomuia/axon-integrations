@@ -4,12 +4,16 @@
     "method": "GET",
     "urlPath": "/api/v4/projects/42",
     "headers": {
-      "Authorization": { "matches": "Bearer .+" }
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
     }
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "bodyFileName": "gitlab/project-42.json"
   }
 }

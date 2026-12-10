@@ -6,8 +6,8 @@ import jakarta.enterprise.context.Dependent;
 
 @Dependent
 public class JiraCredentialAdapter implements JiraCredentialProvider {
-    @Override
-    public String getAccessToken(JiraAccessContext jiraAccessContext) {
-        return "TESTTOKEN";
-    }
+  @Override
+  public String getAccessToken(JiraAccessContext jiraAccessContext) {
+    return "TESTTOKEN";
+  }
 }

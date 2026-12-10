@@ -5,8 +5,8 @@ import jakarta.enterprise.context.Dependent;
 
 @Dependent
 public class GitlabCredentialAdapter implements GitlabCredentialProvider {
-    @Override
-    public String getAccessToken(String userSubject) {
-        return "TESTTOKEN";
-    }
+  @Override
+  public String getAccessToken(String userSubject) {
+    return "TESTTOKEN";
+  }
 }

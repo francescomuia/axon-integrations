@@ -10,5 +10,4 @@ public record CommitSummary(
     String authorName,
     String authorEmail,
     Instant authoredAt,
-    URI webUrl
-) {}
+    URI webUrl) {}

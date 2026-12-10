@@ -4,14 +4,20 @@
     "method": "POST",
     "urlPath": "/rest/api/3/jql/parse",
     "headers": {
-      "Authorization": { "absent": true }
+      "Authorization": {
+        "absent": true
+      }
     }
   },
   "response": {
     "status": 401,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "jsonBody": {
-      "errorMessages": ["Authentication required"],
+      "errorMessages": [
+        "Authentication required"
+      ],
       "errors": {}
     }
   }

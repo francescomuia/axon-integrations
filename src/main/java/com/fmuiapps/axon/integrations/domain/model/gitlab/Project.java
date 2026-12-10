@@ -16,17 +16,16 @@ public record Project(
     boolean isArchived,
     String namespace,
     Instant createdAt,
-    Instant lastActivityAt
-) {
-    // Validazione opzionale nel costruttore compatto per proteggere gli invarianti di business
-    public Project {
-        Objects.requireNonNull(id, "L'ID del progetto non può essere nullo");
-        Objects.requireNonNull(name, "Il nome del progetto non può essere nullo");
-        Objects.requireNonNull(fullPath, "Il percorso completo non può essere nullo");
-    }
+    Instant lastActivityAt) {
+  // Validazione opzionale nel costruttore compatto per proteggere gli invarianti di business
+  public Project {
+    Objects.requireNonNull(id, "L'ID del progetto non può essere nullo");
+    Objects.requireNonNull(name, "Il nome del progetto non può essere nullo");
+    Objects.requireNonNull(fullPath, "Il percorso completo non può essere nullo");
+  }
 
-    // Un metodo di dominio d'esempio (logica di business)
-    public boolean isActive() {
-        return !isArchived;
-    }
+  // Un metodo di dominio d'esempio (logica di business)
+  public boolean isActive() {
+    return !isArchived;
+  }
 }

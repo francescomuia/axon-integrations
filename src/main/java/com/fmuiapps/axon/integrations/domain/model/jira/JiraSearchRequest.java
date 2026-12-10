@@ -4,5 +4,4 @@ public record JiraSearchRequest(
     String jql,
     JiraAccessContext accessContext,
     String pageToken, // null per la prima pagina
-    int pageSize
-) {}
+    int pageSize) {}

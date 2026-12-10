@@ -4,15 +4,21 @@
     "method": "POST",
     "urlPath": "/rest/api/3/search/jql",
     "headers": {
-      "Authorization": { "matches": ".+" }
+      "Authorization": {
+        "matches": ".+"
+      }
     },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.nextPageToken == 'token-page-2')]" }
+      {
+        "matchesJsonPath": "$[?(@.nextPageToken == 'token-page-2')]"
+      }
     ]
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "bodyFileName": "jira/search-jql-page2.json"
   }
 }

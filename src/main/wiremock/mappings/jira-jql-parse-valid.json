@@ -4,18 +4,26 @@
     "method": "POST",
     "urlPath": "/rest/api/3/jql/parse",
     "headers": {
-      "Authorization": { "matches": ".+" }
+      "Authorization": {
+        "matches": ".+"
+      }
     },
     "queryParameters": {
-      "validation": { "matches": "strict|warn|none" }
+      "validation": {
+        "matches": "strict|warn|none"
+      }
     },
     "bodyPatterns": [
-      { "matchesJsonPath": "$.queries[?(@ == 'project = AXON AND status = Open ORDER BY created DESC')]" }
+      {
+        "matchesJsonPath": "$.queries[?(@ == 'project = AXON AND status = Open ORDER BY created DESC')]"
+      }
     ]
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "bodyFileName": "jira/parse-valid.json"
   }
 }

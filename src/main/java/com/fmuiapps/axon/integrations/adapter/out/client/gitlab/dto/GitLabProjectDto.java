@@ -17,7 +17,6 @@ public record GitLabProjectDto(
     boolean archived,
     NamespaceDto namespace,
     @JsonProperty("created_at") Instant createdAt,
-    @JsonProperty("last_activity_at") Instant lastActivityAt
-) {
-    public record NamespaceDto(String full_path) {}
+    @JsonProperty("last_activity_at") Instant lastActivityAt) {
+  public record NamespaceDto(String full_path) {}
 }

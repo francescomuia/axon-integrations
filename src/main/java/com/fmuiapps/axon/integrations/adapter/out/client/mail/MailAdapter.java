@@ -6,32 +6,31 @@ import com.fmuiapps.axon.integrations.domain.model.mail.MailMessage;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
 import jakarta.enterprise.context.Dependent;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
-
 import java.util.List;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @Dependent
 public class MailAdapter implements MailPort {
-    private final Mailer mailer;
-    private final String from;
+  private final Mailer mailer;
+  private final String from;
 
-    public MailAdapter(Mailer mailer, @ConfigProperty(name = "axon.mail.from") String from) {
-        this.mailer = mailer;
-        this.from = from;
+  public MailAdapter(Mailer mailer, @ConfigProperty(name = "axon.mail.from") String from) {
+    this.mailer = mailer;
+    this.from = from;
+  }
+
+  @Override
+  public void send(MailMessage message) {
+    try {
+
+      Mail m = new Mail();
+      m.setFrom(this.from);
+      m.setTo(List.of(message.recipient()));
+      m.setText(message.text());
+      m.setSubject(message.subject());
+      mailer.send(m);
+    } catch (Exception e) {
+      throw new MailDeliveryException(e);
     }
-
-    @Override
-    public void send(MailMessage message) {
-        try {
-
-            Mail m = new Mail();
-            m.setFrom(this.from);
-            m.setTo(List.of(message.recipient()));
-            m.setText(message.text());
-            m.setSubject(message.subject());
-            mailer.send(m);
-        } catch (Exception e) {
-            throw new MailDeliveryException(e);
-        }
-    }
+  }
 }

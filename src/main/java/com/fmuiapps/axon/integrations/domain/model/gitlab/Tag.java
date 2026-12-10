@@ -9,12 +9,10 @@ public record Tag(
     String targetSha,
     boolean isProtected,
     Instant createdAt,
-    CommitSummary commit
-) {
-    // Validazione difensiva del Dominio
-    public Tag {
-        Objects.requireNonNull(name, "Il nome del tag non può essere nullo");
-        Objects.requireNonNull(targetSha, "Il target SHA non può essere nullo");
-    }
-
+    CommitSummary commit) {
+  // Validazione difensiva del Dominio
+  public Tag {
+    Objects.requireNonNull(name, "Il nome del tag non può essere nullo");
+    Objects.requireNonNull(targetSha, "Il target SHA non può essere nullo");
+  }
 }

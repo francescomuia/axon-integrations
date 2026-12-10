@@ -8,7 +8,7 @@ import com.fmuiapps.axon.integrations.adapter.out.client.jira.dto.JiraApiError;
  */
 public class JiraForbiddenException extends JiraApiException {
 
-    public JiraForbiddenException(JiraApiError error, String rawBody) {
-        super(403, error, rawBody, null, null);
-    }
+  public JiraForbiddenException(JiraApiError error, String rawBody) {
+    super(403, error, rawBody, null, null);
+  }
 }

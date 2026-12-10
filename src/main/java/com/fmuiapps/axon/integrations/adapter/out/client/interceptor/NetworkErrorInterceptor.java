@@ -12,17 +12,19 @@ import jakarta.ws.rs.ProcessingException;
 @Interceptor
 @Priority(Interceptor.Priority.APPLICATION)
 public class NetworkErrorInterceptor {
-    @AroundInvoke
-    public Object handleErrors(InvocationContext ctx) throws Exception {
-        try {
-            return ctx.proceed();
-        } catch (ProcessingException e) {
-            // ProcessingException include: ConnectTimeoutException, SocketTimeoutException, UnknownHostException, ecc.
-            Class<?> declaring = ctx.getMethod().getDeclaringClass();
-            if (declaring.getName().contains(".jira.")) {
-                throw JiraTransportException.from(e);
-            }
-            throw new GitlabUnavailableException("GitLab non è raggiungibile o la richiesta è andata in timeout", e);
-        }
+  @AroundInvoke
+  public Object handleErrors(InvocationContext ctx) throws Exception {
+    try {
+      return ctx.proceed();
+    } catch (ProcessingException e) {
+      // ProcessingException include: ConnectTimeoutException, SocketTimeoutException,
+      // UnknownHostException, ecc.
+      Class<?> declaring = ctx.getMethod().getDeclaringClass();
+      if (declaring.getName().contains(".jira.")) {
+        throw JiraTransportException.from(e);
+      }
+      throw new GitlabUnavailableException(
+          "GitLab non è raggiungibile o la richiesta è andata in timeout", e);
     }
+  }
 }

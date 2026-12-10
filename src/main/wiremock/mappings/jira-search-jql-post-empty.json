@@ -4,15 +4,21 @@
     "method": "POST",
     "urlPath": "/rest/api/3/search/jql",
     "headers": {
-      "Authorization": { "matches": ".+" }
+      "Authorization": {
+        "matches": ".+"
+      }
     },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.jql =~ /project = EMPTY.*/i)]" }
+      {
+        "matchesJsonPath": "$[?(@.jql =~ /project = EMPTY.*/i)]"
+      }
     ]
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "bodyFileName": "jira/search-jql-empty.json"
   }
 }

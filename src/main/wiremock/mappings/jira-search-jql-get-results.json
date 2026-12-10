@@ -4,15 +4,21 @@
     "method": "GET",
     "urlPath": "/rest/api/3/search/jql",
     "headers": {
-      "Authorization": { "matches": ".+" }
+      "Authorization": {
+        "matches": ".+"
+      }
     },
     "queryParameters": {
-      "jql": { "matches": "project = AXON.*" }
+      "jql": {
+        "matches": "project = AXON.*"
+      }
     }
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "bodyFileName": "jira/search-jql-results.json"
   }
 }
